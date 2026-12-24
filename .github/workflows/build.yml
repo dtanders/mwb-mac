@@ -17,7 +17,17 @@ jobs:
     runs-on: macos-latest
 
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 object ids, which actions/checkout does not support;
+      # git detects the object format from the remote when cloning.
+      - name: Check out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          auth="Authorization: Basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64)"
+          git -c http.extraHeader="$auth" clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+          git -c http.extraHeader="$auth" fetch origin "$GITHUB_REF"
+          git checkout --detach "$GITHUB_SHA"
+          git log -1 --oneline
 
       # The interop tests compile the reference implementation from PowerToys.
       - name: Check out PowerToys (Mouse Without Borders sources only)
