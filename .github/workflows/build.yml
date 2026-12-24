@@ -1,0 +1,65 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    # macOS runner: Apple silicon only runs signed binaries, and the SDK ad-hoc signs
+    # the apphost only when publishing on macOS.
+    runs-on: macos-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # The interop tests compile the reference implementation from PowerToys.
+      - name: Check out PowerToys (Mouse Without Borders sources only)
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/PowerToys
+          path: powertoys
+          sparse-checkout: src/modules/MouseWithoutBorders/App
+          sparse-checkout-cone-mode: true
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Test
+        run: dotnet test MwbMac.sln -c Release -p:PowerToysRoot="$GITHUB_WORKSPACE/powertoys"
+
+      - name: Publish
+        run: |
+          version=0.0.0-dev
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then version="${GITHUB_REF_NAME#v}"; fi
+          for rid in osx-arm64 osx-x64; do
+            dotnet publish src/MwbMac -c Release -r "$rid" \
+              --self-contained true \
+              -p:PublishSingleFile=true \
+              -p:IncludeNativeLibrariesForSelfExtract=true \
+              -p:DebugType=none \
+              -p:Version="$version" \
+              -o "out/$rid"
+            tar -czf "mwb-mac-$rid.tar.gz" -C "out/$rid" mwb-mac
+          done
+          shasum -a 256 mwb-mac-*.tar.gz > SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mwb-mac
+          path: |
+            mwb-mac-*.tar.gz
+            SHA256SUMS
+
+      - name: Create release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" mwb-mac-*.tar.gz SHA256SUMS --title "$GITHUB_REF_NAME" --generate-notes

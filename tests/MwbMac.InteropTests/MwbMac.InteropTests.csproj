@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>Major</RollForward>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <NoWarn>$(NoWarn);CS0649;CS0169;CS8632</NoWarn>
+    <!-- Location of a PowerToys checkout; the reference implementation is compiled from it. -->
+    <PowerToysRoot Condition="'$(PowerToysRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\powertoys</PowerToysRoot>
+    <MwbApp>$(PowerToysRoot)\src\modules\MouseWithoutBorders\App</MwbApp>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MwbMac\MwbMac.csproj" />
+  </ItemGroup>
+
+  <!-- The PowerToys implementation, compiled as-is. -->
+  <ItemGroup>
+    <Compile Include="$(MwbApp)\Core\AuthenticatedStream.cs" Link="PowerToys\AuthenticatedStream.cs" />
+    <Compile Include="$(MwbApp)\Core\DATA.cs" Link="PowerToys\DATA.cs" />
+    <Compile Include="$(MwbApp)\Core\PackageType.cs" Link="PowerToys\PackageType.cs" />
+    <Compile Include="$(MwbApp)\Core\ID.cs" Link="PowerToys\ID.cs" />
+    <Compile Include="$(MwbApp)\Core\MOUSEDATA.cs" Link="PowerToys\MOUSEDATA.cs" />
+    <Compile Include="$(MwbApp)\Core\KEYBDDATA.cs" Link="PowerToys\KEYBDDATA.cs" />
+    <Compile Include="$(MwbApp)\Core\ClipboardPostAction.cs" Link="PowerToys\ClipboardPostAction.cs" />
+    <Compile Include="$(MwbApp)\Core\Package.cs" Link="PowerToys\Package.cs" />
+    <Compile Include="$(MwbApp)\Core\PackageMonitor.cs" Link="PowerToys\PackageMonitor.cs" />
+    <Compile Include="$(MwbApp)\Core\Encryption.cs" Link="PowerToys\Encryption.cs" />
+    <Compile Include="$(MwbApp)\Class\PairingKeyCodec.cs" Link="PowerToys\PairingKeyCodec.cs" />
+    <Compile Include="$(MwbApp)\Class\IPairingKeyCodec.cs" Link="PowerToys\IPairingKeyCodec.cs" />
+  </ItemGroup>
+
+</Project>
