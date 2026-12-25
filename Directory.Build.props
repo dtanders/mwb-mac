@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- The SDK's implicit SourceLink (Microsoft.Build.Tasks.Git) can't read SHA-256 repositories. -->
+    <SuppressImplicitGitSourceLink>true</SuppressImplicitGitSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+</Project>
